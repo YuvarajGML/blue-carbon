@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KeccakChain Vault (Testnet)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81);
+    }
+    /* Custom scrollbar for code blocks */
+    pre::-webkit-scrollbar {
+      height: 8px;
+    }
+    pre::-webkit-scrollbar-thumb {
+      background: #4f46e5;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body class="min-h-screen text-gray-200 font-sans p-6 flex flex-col items-center">
+
+  <header class="mb-10 text-center">
+    <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400 drop-shadow-lg">
+      ⛓️ KeccakChain Vault
+    </h1>
+    <p class="text-indigo-300 mt-2 text-sm font-mono tracking-wider">(Testnet Environment)</p>
+  </header>
+
+  <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
+
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-6 shadow-lg shadow-cyan-500/10">
+      <h3 class="text-xl font-bold text-cyan-300 mb-4 flex items-center">
+        <span class="mr-2">🦊</span> Wallet Connection
+      </h3>
+      <button onclick="connectWallet()" id="connectBtn"
+        class="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-3 rounded-xl transition-all duration-200 transform hover:scale-[1.02] active:scale-95 shadow-md">
+        Connect MetaMask
+      </button>
+      <div id="walletStatus" class="mt-4 text-center text-sm font-mono text-gray-400 bg-black/30 py-2 rounded-lg border border-gray-700">
+        🔴 Wallet not connected
+      </div>
+    </div>
+
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-6 shadow-lg shadow-green-500/10 md:col-span-2 lg:col-span-1">
+      <h3 class="text-xl font-bold text-green-400 mb-4 flex items-center">
+        <span class="mr-2">📝</span> Commit Hash to Chain
+      </h3>
+      <div class="flex flex-col sm:flex-row items-center gap-3">
+        <input type="text" id="hashInput" placeholder="Paste hash here (e.g., 0xabc123...)"
+          class="flex-1 px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-900 outline-none transition font-mono text-sm" />
+        <button onclick="setHash()"
+          class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold px-6 py-3 rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-md whitespace-nowrap">
+          🚀 Commit
+        </button>
+      </div>
+      <div id="setHashResult" class="mt-4 text-xs font-mono text-green-300 min-h-[20px]"></div>
+    </div>
+
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-6 shadow-lg shadow-purple-500/10">
+      <h3 class="text-xl font-bold text-purple-300 mb-4 flex items-center">
+        <span class="mr-2">🕒</span> View Latest Hash
+      </h3>
+      <button onclick="getLatestHash()"
+        class="w-full bg-gradient-to-r from-purple-600 to-fuchsia-600 hover:from-purple-500 hover:to-fuchsia-500 text-white font-bold py-2 rounded-xl transition-all shadow-md mb-4">
+        Fetch Latest
+      </button>
+      <pre id="latestHashResult" class="text-xs text-purple-200 font-mono bg-black/30 p-3 rounded-lg border border-purple-900/50 overflow-x-auto">No data fetched yet.</pre>
+    </div>
+
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-orange-500/30 rounded-2xl p-6 shadow-lg shadow-orange-500/10">
+      <h3 class="text-xl font-bold text-orange-300 mb-4 flex items-center">
+        <span class="mr-2">🔍</span> Query Hash by ID
+      </h3>
+      <div class="flex gap-3 mb-4">
+        <input type="number" id="hashId" placeholder="ID (e.g., 1)" min="1"
+          class="w-24 px-4 py-2 rounded-xl bg-gray-800 border border-gray-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-900 outline-none transition font-mono text-sm text-center" />
+        <button onclick="getHashById()"
+          class="flex-1 bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-500 hover:to-red-500 text-white font-bold py-2 rounded-xl transition-all shadow-md">
+          Query
+        </button>
+      </div>
+      <pre id="hashByIdResult" class="text-xs text-orange-200 font-mono bg-black/30 p-3 rounded-lg border border-orange-900/50 overflow-x-auto">Waiting for input...</pre>
+    </div>
+
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-yellow-500/30 rounded-2xl p-6 shadow-lg shadow-yellow-500/10 flex flex-col items-center justify-center">
+      <h3 class="text-xl font-bold text-yellow-300 mb-2 flex items-center">
+        <span class="mr-2">📊</span> Total Hashes
+      </h3>
+      <div id="hashCountResult" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-500 my-4">
+        --
+      </div>
+      <button onclick="getHashCount()"
+        class="text-sm bg-yellow-600/30 hover:bg-yellow-600/50 text-yellow-200 font-semibold py-1 px-4 rounded-full transition-all border border-yellow-500/30">
+        Refresh Count
+      </button>
+    </div>
+
+    <div class="bg-gray-900/60 backdrop-blur-xl border border-pink-500/30 rounded-2xl p-6 shadow-lg shadow-pink-500/10 md:col-span-2 lg:col-span-3">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-xl font-bold text-pink-300 flex items-center">
+          <span class="mr-2">📚</span> Explore All Hashes
+        </h3>
+        <button onclick="getAllHashes()"
+          class="bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-white font-bold py-2 px-6 rounded-xl transition-all shadow-md text-sm">
+          Fetch All History
+        </button>
+      </div>
+      <pre id="allHashesResult" class="text-xs text-pink-200 font-mono bg-black/30 p-4 rounded-xl border border-pink-900/50 h-48 overflow-y-auto whitespace-pre-wrap break-all leading-relaxed">Click 'Fetch All History' to load data from the blockchain.</pre>
+    </div>
+
+  </main>
+
+  <script>
+    // ====== CONFIGURE YOUR CONTRACT ======
+    // 🚨 REPLACE WITH YOUR ACTUAL DEPLOYED ADDRESS
+    const contractAddress = "0x667d9267b6aa6bf8bcef057f9b621240ee0c0389"; 
+    
+    const contractABI = [
+      {"inputs":[{"internalType":"string","name":"_data","type":"string"}],"name":"setHash","outputs":[],"stateMutability":"nonpayable","type":"function"},
+      {"inputs":[],"name":"getAllHashes","outputs":[{"internalType":"bytes32[]","name":"","type":"bytes32[]"}],"stateMutability":"view","type":"function"},
+      {"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getHash","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"getHashCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+      {"inputs":[],"name":"getLatestHash","outputs":[{"internalType":"bytes32","name":"","type":"bytes32"}],"stateMutability":"view","type":"function"}
+    ];
+
+    // 🚨 REPLACE WITH YOUR INFURA/ALCHEMY URL OR LOCALHOST URL (http://127.0.0.1:8545)
+    const INFURA_PROVIDER = new ethers.providers.JsonRpcProvider(
+      "https://sepolia.infura.io/v3/88c649d0989d4273b0f42126f8f76647"
+    );
+
+    let provider, signer, contract, walletConnected = false;
+
+    async function connectWallet() {
+      if (!window.ethereum) {
+        showToast("Please install MetaMask!", "error");
+        return;
+      }
+      try {
+        provider = new ethers.providers.Web3Provider(window.ethereum);
+        await provider.send("eth_requestAccounts", []);
+        signer = provider.getSigner();
+        contract = new ethers.Contract(contractAddress, contractABI, signer);
+        walletConnected = true;
+        
+        const address = await signer.getAddress();
+        const shortAddress = `${address.substring(0, 6)}...${address.substring(38)}`;
+        
+        const statusDiv = document.getElementById("walletStatus");
+        statusDiv.innerHTML = `🟢 Connected: <span class="text-cyan-300">${shortAddress}</span>`;
+        statusDiv.classList.remove("text-gray-400");
+        statusDiv.classList.add("text-green-400", "border-green-500/50");
+        
+        document.getElementById("connectBtn").innerText = "Wallet Connected";
+        document.getElementById("connectBtn").classList.add("opacity-50", "cursor-not-allowed");
+        document.getElementById("connectBtn").disabled = true;
+
+        // Auto-fetch basic data on connect
+        getHashCount();
+      } catch (err) {
+        console.error(err);
+        showToast("Connection failed: " + err.message, "error");
+      }
+    }
+
+    async function setHash() {
+      if (!walletConnected) {
+        showToast("Please connect your wallet first!", "warning");
+        return;
+      }
+      const input = document.getElementById("hashInput").value;
+      if (!input) {
+        showToast("Please enter a hash string.", "warning");
+        return;
+      }
+      
+      const resultDiv = document.getElementById("setHashResult");
+      try {
+        const tx = await contract.setHash(input);
+        resultDiv.innerHTML = `⏳ <span class="animate-pulse">Waiting for confirmation...</span> (Tx: ${tx.hash.substring(0,10)}...)`;
+        
+        await tx.wait();
+        
+        resultDiv.innerHTML = `✅ <span class="text-green-400 font-bold">Hash Committed Successfully!</span>`;
+        showToast("Transaction Confirmed!", "success");
+        
+        // Refresh data automatically
+        document.getElementById("hashInput").value = "";
+        getHashCount();
+        getLatestHash();
+      } catch (err) {
+        console.error(err);
+        resultDiv.innerHTML = `❌ Error: ${err.reason || err.message}`;
+        showToast("Transaction Failed", "error");
+      }
+    }
+
+    async function getLatestHash() {
+      const resultDiv = document.getElementById("latestHashResult");
+      resultDiv.innerText = "Loading...";
+      try {
+        const viewContract = new ethers.Contract(contractAddress, contractABI, INFURA_PROVIDER);
+        const latest = await viewContract.getLatestHash();
+        resultDiv.innerText = latest;
+      } catch (err) {
+        resultDiv.innerText = "Error: " + (err.reason || err.message);
+      }
+    }
+
+    async function getHashById() {
+      const id = document.getElementById("hashId").value;
+      const resultDiv = document.getElementById("hashByIdResult");
+      if (!id || id <= 0) {
+        showToast("Enter a valid ID (> 0)", "warning");
+        return;
+      }
+      resultDiv.innerText = "Querying...";
+      try {
+        const viewContract = new ethers.Contract(contractAddress, contractABI, INFURA_PROVIDER);
+        const hash = await viewContract.getHash(id);
+        resultDiv.innerText = hash;
+      } catch (err) {
+        resultDiv.innerText = "Error: " + (err.reason || err.message);
+      }
+    }
+
+    async function getHashCount() {
+      const resultDiv = document.getElementById("hashCountResult");
+      resultDiv.innerText = "...";
+      try {
+        const viewContract = new ethers.Contract(contractAddress, contractABI, INFURA_PROVIDER);
+        const count = await viewContract.getHashCount();
+        resultDiv.innerText = count.toString();
+      } catch (err) {
+        resultDiv.innerText = "Err";
+        console.error(err);
+      }
+    }
+
+    async function getAllHashes() {
+      const resultDiv = document.getElementById("allHashesResult");
+      resultDiv.innerText = "Loading full history from blockchain...";
+      try {
+        const viewContract = new ethers.Contract(contractAddress, contractABI, INFURA_PROVIDER);
+        const all = await viewContract.getAllHashes();
+        if (all.length === 0 || (all.length === 1 && all[0] === ethers.constants.HashZero)) {
+             resultDiv.innerText = "No hashes found on-chain yet.";
+        } else {
+             // Filter out empty zero-hashes if any exist at index 0
+             const filtered = all.filter(h => h !== ethers.constants.HashZero);
+             resultDiv.innerText = filtered.map((h, i) => `[ID ${i+1}] ${h}`).join("\n");
+        }
+      } catch (err) {
+        resultDiv.innerText = "Error: " + (err.reason || err.message);
+      }
+    }
+
+    // Helper for nice pop-up messages (Toasts)
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      let bgColor = type === "error" ? "bg-red-600" : type === "success" ? "bg-green-600" : type === "warning" ? "bg-yellow-600" : "bg-blue-600";
+      toast.className = `fixed top-5 right-5 ${bgColor} text-white px-6 py-3 rounded-lg shadow-xl z-50 font-bold animate-bounce`;
+      toast.innerText = message;
+      document.body.appendChild(toast);
+      setTimeout(() => { toast.remove(); }, 3000);
+    }
+  </script>
+</body>
+</html>
