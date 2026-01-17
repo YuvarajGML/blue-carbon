@@ -7,9 +7,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
   <style>
-    body {
-      background: linear-gradient(135deg, #0f172a, #1e1b4b, #312e81);
-    }
+   body {
+  background:
+    linear-gradient(
+      rgba(36, 59, 10, 0.85),
+      rgba(70, 181, 43, 0.85)
+    ),
+    url("/static/image.png");
+}
+
+
     /* Custom scrollbar for code blocks */
     pre::-webkit-scrollbar {
       height: 8px;
@@ -31,7 +38,8 @@
 
   <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl">
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-cyan-500/30 rounded-2xl p-6 shadow-lg shadow-cyan-500/10">
+    <div class="bg-black/55 backdrop-blur-xl border border-emerald-400/25 rounded-2xl p-6 shadow-lg shadow-emerald-500/10">
+
       <h3 class="text-xl font-bold text-cyan-300 mb-4 flex items-center">
         <span class="mr-2">🦊</span> Wallet Connection
       </h3>
@@ -44,7 +52,8 @@
       </div>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-green-500/30 rounded-2xl p-6 shadow-lg shadow-green-500/10 md:col-span-2 lg:col-span-1">
+     <div class="bg-black/55 backdrop-blur-xl border border-emerald-400/25 rounded-2xl p-6 shadow-lg shadow-emerald-500/10">
+
       <h3 class="text-xl font-bold text-green-400 mb-4 flex items-center">
         <span class="mr-2">📝</span> Commit Hash to Chain
       </h3>
@@ -52,15 +61,14 @@
         <input type="text" id="hashInput" placeholder="Paste hash here (e.g., 0xabc123...)"
           class="flex-1 px-4 py-3 rounded-xl bg-gray-800 border border-gray-700 focus:border-green-500 focus:ring-2 focus:ring-green-900 outline-none transition font-mono text-sm" />
         <button onclick="setHash()"
-          class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold px-6 py-3 rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-md whitespace-nowrap">
+          class="bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold px-4 py-2 rounded-xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-md whitespace-nowrap">
           🚀 Commit
         </button>
       </div>
       <div id="setHashResult" class="mt-4 text-xs font-mono text-green-300 min-h-[20px]"></div>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-purple-500/30 rounded-2xl p-6 shadow-lg shadow-purple-500/10">
-      <h3 class="text-xl font-bold text-purple-300 mb-4 flex items-center">
+    <div class="bg-black/55 backdrop-blur-xl border border-emerald-400/25 rounded-2xl p-6 shadow-lg shadow-emerald-500/10">  <h3 class="text-xl font-bold text-purple-300 mb-4 flex items-center">
         <span class="mr-2">🕒</span> View Latest Hash
       </h3>
       <button onclick="getLatestHash()"
@@ -70,8 +78,7 @@
       <pre id="latestHashResult" class="text-xs text-purple-200 font-mono bg-black/30 p-3 rounded-lg border border-purple-900/50 overflow-x-auto">No data fetched yet.</pre>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-orange-500/30 rounded-2xl p-6 shadow-lg shadow-orange-500/10">
-      <h3 class="text-xl font-bold text-orange-300 mb-4 flex items-center">
+     <div class="bg-black/55 backdrop-blur-xl border border-emerald-400/25 rounded-2xl p-6 shadow-lg shadow-emerald-500/10">    <h3 class="text-xl font-bold text-orange-300 mb-4 flex items-center">
         <span class="mr-2">🔍</span> Query Hash by ID
       </h3>
       <div class="flex gap-3 mb-4">
@@ -85,8 +92,7 @@
       <pre id="hashByIdResult" class="text-xs text-orange-200 font-mono bg-black/30 p-3 rounded-lg border border-orange-900/50 overflow-x-auto">Waiting for input...</pre>
     </div>
 
-    <div class="bg-gray-900/60 backdrop-blur-xl border border-yellow-500/30 rounded-2xl p-6 shadow-lg shadow-yellow-500/10 flex flex-col items-center justify-center">
-      <h3 class="text-xl font-bold text-yellow-300 mb-2 flex items-center">
+     <div class="bg-black/55 backdrop-blur-xl border border-emerald-400/25 rounded-2xl p-6 shadow-lg shadow-emerald-500/10">  <h3 class="text-xl font-bold text-yellow-300 mb-2 flex items-center">
         <span class="mr-2">📊</span> Total Hashes
       </h3>
       <div id="hashCountResult" class="text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 to-yellow-500 my-4">

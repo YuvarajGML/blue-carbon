@@ -1,6 +1,6 @@
 import os
 import json
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, redirect, session
 import sqlite3
 import hashlib # Import the hashlib library
 
@@ -9,6 +9,8 @@ from create_database import create_table
 
 DB_FILE = "blue_carbon.db"
 app = Flask(__name__)
+app.secret_key = "bluecarbon_secret_key"
+
 UPLOAD_FOLDER = 'uploads'
 app.config["UPLOAD_FOLDER"] = UPLOAD_FOLDER
 
@@ -19,14 +21,41 @@ if not os.path.exists(UPLOAD_FOLDER):
 create_table()
 
 # A simple route to confirm the server is working
-@app.route('/')
-def home():
+@app.route('/index')
+def index():
+    if "user" not in session:
+        return redirect("/login")
     return render_template('index.html')
+
 
 # Add this to app.py so Python knows about the blockchain page
 @app.route('/blockchain')
 def blockchain():
+    if "user" not in session:
+        return redirect("/login")
     return render_template('blockchain.html')
+
+
+@app.route("/", methods=["GET"])
+def root():
+    # Always show login first
+    return redirect("/login")
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    if request.method == "POST":
+        username = request.form["username"].strip()
+        password = request.form["password"].strip()
+
+        # SIMPLE DEMO LOGIN
+        if username == "admin" and password == "admin123":
+            session["user"] = username
+            return redirect("/index")
+        else:
+            return render_template("login.html", error="Invalid credentials")
+
+    return render_template("login.html")
 
 @app.route('/submit', methods=['POST'])
 def submit_data():
@@ -94,6 +123,10 @@ def submit_data():
         if conn:
             conn.close()
 
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect("/login")
 
 if __name__ == '__main__':
     app.run(debug=True)
