@@ -23,6 +23,11 @@ create_table()
 def home():
     return render_template('index.html')
 
+# Add this to app.py so Python knows about the blockchain page
+@app.route('/blockchain')
+def blockchain():
+    return render_template('blockchain.html')
+
 @app.route('/submit', methods=['POST'])
 def submit_data():
     data = request.form
